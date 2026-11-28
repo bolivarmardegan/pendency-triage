@@ -1,91 +1,91 @@
 ---
 name: pendency-triage
-description: Faz a triagem de marcadores de pendência (TODO, FIXME, HACK, XXX, BUG, OPTIMIZE, REVIEW, DEPRECATED, NOTE) em qualquer projeto escolhido pelo usuário, classificando cada item por categoria, prioridade e esforço e gerando um relatório priorizado. Use quando o usuário pedir triagem/levantamento/priorização de TODOs, FIXMEs, pendências, débito técnico ou comentários marcadores em um projeto ou pasta.
-argument-hint: "[caminho-do-projeto] [--only TODO,FIXME] [--exclude dir1,dir2] [--save]"
+description: Triages pending-work markers (TODO, FIXME, HACK, XXX, BUG, OPTIMIZE, REVIEW, DEPRECATED, NOTE) in any project the user chooses, classifying each item by category, priority and effort and producing a prioritized report. Use when the user asks to triage, survey or prioritize TODOs, FIXMEs, pending items, tech debt or marker comments in a project or folder.
+argument-hint: "[project-path] [--only TODO,FIXME] [--exclude dir1,dir2] [--save]"
 allowed-tools: Bash(bash ~/.claude/skills/pendency-triage/scripts/scan.sh:*), Read, Grep, Glob
 ---
 
-# Triagem de pendências (TODO / FIXME / ...)
+# Pending-item triage (TODO / FIXME / ...)
 
-Você vai fazer a triagem dos marcadores de pendência de um projeto. **Esta skill é somente leitura**: não altere código nem remova marcadores. A única escrita permitida é o arquivo de relatório, e só quando o usuário pedir (`--save`).
+You will triage the pending-work markers of a project. **This skill is read-only**: do not change code or remove markers. The only write allowed is the report file, and only when the user asks for it (`--save`).
 
-Argumentos recebidos: `$ARGUMENTS`
+Arguments received: `$ARGUMENTS`
 
-## 1. Definir o alvo
+## 1. Resolve the target
 
-- Se `$ARGUMENTS` tiver um caminho, use-o como projeto alvo (expanda `~`). Se não tiver, use o diretório de trabalho atual.
-- Se o caminho não existir, avise o usuário e pare.
-- Repasse ao script as opções `--only` e `--exclude`, se existirem. `--save` é tratado só por você (passo 5).
+- If `$ARGUMENTS` contains a path, use it as the target project (expand `~`). Otherwise, use the current working directory.
+- If the path does not exist, tell the user and stop.
+- Pass the `--only` and `--exclude` options to the script, if present. `--save` is handled only by you (step 5).
 
-## 2. Varrer
+## 2. Scan
 
-Execute:
+Run:
 
 ```bash
-bash ~/.claude/skills/pendency-triage/scripts/scan.sh <caminho> [--only ...] [--exclude ...]
+bash ~/.claude/skills/pendency-triage/scripts/scan.sh <path> [--only ...] [--exclude ...]
 ```
 
-A saída tem uma linha por marcador no formato `arquivo:linha:texto`, com caminhos relativos ao projeto. O resumo de contagem vem em stderr.
+The output has one line per marker in the format `file:line:text`, with paths relative to the project. The count summary goes to stderr.
 
-- Se não houver marcadores, informe isso e encerre.
-- Se houver **mais de ~150 marcadores**, informe o total e pergunte se o usuário quer restringir por diretório ou tipo. Se ele quiser tudo, analise os FIXME/BUG/HACK/XXX com contexto completo e classifique os demais em lote pelo texto.
+- If there are no markers, say so and stop.
+- If there are **more than ~150 markers**, report the total and ask whether the user wants to narrow it down by directory or type. If they want everything, analyze FIXME/BUG/HACK/XXX with full context and classify the rest in bulk from their text.
 
-## 3. Ler o contexto
+## 3. Read the context
 
-Para cada marcador, leia o código ao redor (cerca de 10 linhas antes e depois, ou a função inteira quando for curta). Agrupe as leituras por arquivo para não ler o mesmo arquivo várias vezes. Classifique pelo **que o código realmente faz**, não só pelo texto do comentário. Um TODO pode esconder um problema crítico e um FIXME pode ser cosmético.
+For each marker, read the surrounding code (about 10 lines before and after, or the whole function when it is short). Group reads by file so you do not read the same file more than once. Classify by **what the code actually does**, not just by the comment text. A TODO can hide a critical problem and a FIXME can be cosmetic.
 
-Se o projeto for um repositório git, você pode usar `git -C <caminho> blame -L <linha>,<linha> <arquivo>` para descobrir a idade dos itens mais importantes. É opcional; use só quando ajudar a priorizar.
+If the project is a git repository, you may use `git -C <path> blame -L <line>,<line> <file>` to find out how old the most important items are. This is optional; use it only when it helps prioritize.
 
-## 4. Classificar
+## 4. Classify
 
-**Antes de classificar, leia a política vigente** com a ferramenta Read:
+**Before classifying, read the current policy** with the Read tool:
 
 ```
 ~/.claude/skills/pendency-triage/references/policy.md
 ```
 
-Esse arquivo é a fonte única dos critérios de **Categoria**, **Prioridade** (`P0`–`P3`) e **Esforço** (`P`/`M`/`G`). Para cada item, atribua exatamente um valor de cada eixo usando só os valores definidos ali. Não invente categorias nem níveis. Se a política mudar, vale o que estiver no arquivo.
+That file is the single source of truth for the **Category**, **Priority** (`P0`–`P3`) and **Effort** (`S`/`M`/`L`) criteria. For each item, assign exactly one value on each axis, using only the values defined there. Do not invent categories or levels. If the policy changes, the file wins.
 
-## 5. Relatório
+## 5. Report
 
-Responda em **português**, neste formato:
+Reply in **English**, in this format:
 
 ```markdown
-# Triagem de pendências — <nome do projeto>
+# Pending-item triage — <project name>
 
-**Alvo:** <caminho absoluto> · **Data:** <data> · **Total:** N marcadores (X TODO, Y FIXME, ...)
+**Target:** <absolute path> · **Date:** <date> · **Total:** N markers (X TODO, Y FIXME, ...)
 
-## Resumo
-| Prioridade | Qtd |   | Categoria | Qtd |
+## Summary
+| Priority | Count |   | Category | Count |
 |---|---|---|---|---|
 ...
 
-<2–4 frases com a leitura geral: onde está o maior risco e o que atacar primeiro.>
+<2–4 sentences with the overall picture: where the biggest risk is and what to tackle first.>
 
-## P0 – Crítico
-| # | Local | Marcador | Categoria | Esforço | Por que importa | Próximo passo |
+## P0 – Critical
+| # | Location | Marker | Category | Effort | Why it matters | Next step |
 |---|---|---|---|---|---|---|
-| 1 | `src/auth.js:32` | FIXME: sha256 ... | Segurança | M | ... | ... |
+| 1 | `src/auth.js:32` | FIXME: sha256 ... | Security | M | ... | ... |
 
-## P1 – Alto
+## P1 – High
 ...
-## P2 – Médio
+## P2 – Medium
 ...
-## P3 – Baixo
+## P3 – Low
 ...
 
 ## Quick wins
-<itens que atendem à definição de quick win em references/policy.md>
+<items that meet the quick-win definition in references/policy.md>
 
-## Agrupamentos sugeridos
-<temas que podem virar uma única tarefa/PR, ex.: "Migrar persistência em memória para banco (3 itens)">
+## Suggested groupings
+<themes that can become a single task/PR, e.g. "Move in-memory persistence to a database (3 items)">
 ```
 
-Regras do relatório:
-- Use `arquivo:linha` exatamente como o script retornou.
-- Na coluna "Por que importa", dê uma justificativa concreta baseada no código lido, sem generalidades.
-- Em "Próximo passo", indique uma ação objetiva (ex.: "trocar por `crypto.timingSafeEqual`").
-- Omita seções de prioridade vazias.
-- Não invente marcadores que o script não encontrou.
+Report rules:
+- Use `file:line` exactly as the script returned it.
+- In the "Why it matters" column, give a concrete justification based on the code you read, not generalities.
+- In "Next step", give an objective action (e.g. "replace with `crypto.timingSafeEqual`").
+- Omit empty priority sections.
+- Do not invent markers the script did not find.
 
-Se o usuário passou `--save`, grave o relatório em `<caminho-do-projeto>/TRIAGEM.md` e informe o caminho. Se o arquivo já existir, pergunte antes de sobrescrever. Sem `--save`, apresente o relatório só no chat e ofereça salvá-lo em uma linha no final.
+If the user passed `--save`, write the report to `<project-path>/TRIAGE.md` and tell them the path. If the file already exists, ask before overwriting it. Without `--save`, present the report in the chat only and offer to save it in one line at the end.
