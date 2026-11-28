@@ -1,37 +1,37 @@
-# Política de classificação de pendências
+# Pending-item classification policy
 
-Política vigente usada pela skill `pendency-triage` para classificar cada marcador encontrado. Todo item recebe **uma** categoria, **uma** prioridade e **um** esforço.
+Current policy used by the `pendency-triage` skill to classify every marker it finds. Each item gets **one** category, **one** priority and **one** effort.
 
-> Princípio: classifique pelo **que o código realmente faz**, não só pelo texto do comentário. Um TODO pode esconder um problema crítico e um FIXME pode ser cosmético.
+> Principle: classify by **what the code actually does**, not just by the comment text. A TODO can hide a critical problem and a FIXME can be cosmetic.
 
-## Categoria
+## Category
 
-| Categoria | Quando usar |
+| Category | When to use |
 |---|---|
-| `Segurança` | senha, criptografia, autenticação, autorização, injeção, enumeração, timing attack, segredos no código. |
-| `Bug/Correção` | comportamento incorreto, cálculo errado, dados corrompidos, fuso horário, arredondamento. |
-| `Performance` | complexidade, consultas repetidas, ausência de cache. |
-| `Funcionalidade` | recurso pendente ou incompleto. |
-| `Débito técnico` | refatoração, acoplamento, código duplicado, valores fixos no código. |
-| `Infra/Config` | variáveis de ambiente, persistência, deploy, observabilidade, logs. |
+| `Security` | passwords, cryptography, authentication, authorization, injection, enumeration, timing attacks, secrets in code. |
+| `Bug/Fix` | incorrect behavior, wrong calculations, corrupted data, time zones, rounding. |
+| `Performance` | complexity, repeated queries, missing cache. |
+| `Feature` | pending or incomplete functionality. |
+| `Tech debt` | refactoring, coupling, duplicated code, hard-coded values. |
+| `Infra/Config` | environment variables, persistence, deployment, observability, logging. |
 
-## Prioridade
+## Priority
 
-| Prioridade | Critério |
+| Priority | Criteria |
 |---|---|
-| `P0 – Crítico` | falha de segurança explorável, perda ou corrupção de dados, erro financeiro. |
-| `P1 – Alto` | bug que afeta usuários ou dinheiro, ou risco de produção (ex.: estado só em memória). |
-| `P2 – Médio` | funcionalidade importante faltando, performance que vai degradar com escala. |
-| `P3 – Baixo` | melhorias, refatorações, itens "nice to have". |
+| `P0 – Critical` | exploitable security flaw, data loss or corruption, financial error. |
+| `P1 – High` | bug that affects users or money, or a production risk (e.g. in-memory-only state). |
+| `P2 – Medium` | important missing feature, performance that will degrade at scale. |
+| `P3 – Low` | improvements, refactorings, "nice to have" items. |
 
-## Esforço
+## Effort
 
-| Esforço | Significado |
+| Effort | Meaning |
 |---|---|
-| `P` | horas. |
-| `M` | 1–3 dias. |
-| `G` | mais que isso, ou depende de outra decisão. |
+| `S` | hours. |
+| `M` | 1–3 days. |
+| `L` | more than that, or depends on another decision. |
 
-## Derivados usados no relatório
+## Derived values used in the report
 
-- **Quick wins**: itens com prioridade `P0`–`P2` **e** esforço `P`.
+- **Quick wins**: items with priority `P0`–`P2` **and** effort `S`.
