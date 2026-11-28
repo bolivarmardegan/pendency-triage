@@ -1,51 +1,57 @@
 # pendency-triage
 
-Skill do Claude Code que faz a triagem dos comentários marcadores de pendência
+A Claude Code skill that triages pending-work marker comments
 (`TODO`, `FIXME`, `HACK`, `XXX`, `BUG`, `OPTIMIZE`, `REVIEW`, `DEPRECATED`, `NOTE`)
-em qualquer projeto. Cada item é classificado por **categoria**, **prioridade** (P0–P3)
-e **esforço** (P/M/G), com base no código ao redor do comentário e não só no texto dele.
-O resultado é um relatório priorizado em português.
+in any project. Each item is classified by **category**, **priority** (P0–P3)
+and **effort** (S/M/L), based on the code around the comment and not just its text.
+The result is a prioritized report.
 
-A skill é somente leitura: não altera código nem remove marcadores.
+The skill is read-only: it never changes code or removes markers.
 
-## Estrutura
+## Structure
 
 ```
 pendency-triage/
-├── skill/                 # o que é instalado em ~/.claude/skills/pendency-triage
-│   ├── SKILL.md           # fluxo da skill e formato do relatório
+├── skill/                 # what gets installed into ~/.claude/skills/pendency-triage
+│   ├── SKILL.md           # skill workflow and report format
 │   ├── references/
-│   │   └── policy.md      # política de classificação (categoria, prioridade, esforço)
-│   └── scripts/scan.sh    # varredura dos marcadores (grep), saída arquivo:linha:texto
-├── examples/demo-app/     # projeto pequeno com marcadores para testar
-└── install.sh             # instala a skill no Claude Code
+│   │   └── policy.md      # classification policy (category, priority, effort)
+│   └── scripts/scan.sh    # marker scan (grep), output file:line:text
+├── examples/demo-app/     # small project with markers for testing
+└── install.sh             # installs the skill into Claude Code
 ```
 
-## Instalar
+## Install
 
 ```bash
-./install.sh          # copia skill/ para ~/.claude/skills/pendency-triage
-./install.sh --link   # ou cria um link simbólico, para editar aqui e valer na hora
+./install.sh          # copy skill/ to ~/.claude/skills/pendency-triage
+./install.sh --link   # or create a symlink, so edits here take effect immediately
 ```
 
-Se já houver uma instalação, ela é movida para um backup `.bak.<data>` antes.
+If an installation already exists, it is moved to a `.bak.<timestamp>` backup first.
 
-## Usar (no Claude Code)
+## Usage (in Claude Code)
 
 ```
-/pendency-triage [caminho-do-projeto] [--only TODO,FIXME] [--exclude dir1,dir2] [--save]
+/pendency-triage [project-path] [--only TODO,FIXME] [--exclude dir1,dir2] [--save]
 ```
 
-- sem caminho: usa o diretório atual
-- `--only`: restringe os tipos de marcador
-- `--exclude`: diretórios extras a ignorar (os comuns, como `node_modules` e `.git`, já são ignorados)
-- `--save`: grava o relatório em `<projeto>/TRIAGEM.md`
+- no path: uses the current directory
+- `--only`: restricts the marker types
+- `--exclude`: extra directories to ignore (common ones such as `node_modules` and `.git` are already ignored)
+- `--save`: writes the report to `<project>/TRIAGE.md`
 
-## Rodar só a varredura
+## Classification policy
+
+The criteria live in [`skill/references/policy.md`](skill/references/policy.md),
+which the skill reads right before classifying. Edit that file to adapt the
+categories, priority levels or effort scale to your team.
+
+## Run the scan only
 
 ```bash
 bash skill/scripts/scan.sh examples/demo-app
-bash skill/scripts/scan.sh ~/outro-projeto --only FIXME,BUG
+bash skill/scripts/scan.sh ~/other-project --only FIXME,BUG
 ```
 
-A lista sai em stdout e o resumo com contagens em stderr.
+The list goes to stdout and the summary with counts goes to stderr.
